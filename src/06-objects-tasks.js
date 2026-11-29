@@ -107,33 +107,88 @@ function fromJSON(proto, json) {
  *  For more examples see unit tests.
  */
 
+class CssSelector {
+  constructor() {
+    this.parts = [];
+    this.order = 0;
+    this.used = {};
+  }
+
+  add(value, order, unique) {
+    if (unique && this.used[order]) {
+      throw new Error(
+        'Element, id and pseudo-element should not occur more then one time inside the selector',
+      );
+    }
+    if (order < this.order) {
+      throw new Error(
+        'Selector parts should be arranged in the following order: element, id, class, attribute, pseudo-class, pseudo-element',
+      );
+    }
+    this.used[order] = true;
+    this.order = order;
+    this.parts.push(value);
+    return this;
+  }
+
+  element(value) {
+    return this.add(value, 1, true);
+  }
+
+  id(value) {
+    return this.add(`#${value}`, 2, true);
+  }
+
+  class(value) {
+    return this.add(`.${value}`, 3, false);
+  }
+
+  attr(value) {
+    return this.add(`[${value}]`, 4, false);
+  }
+
+  pseudoClass(value) {
+    return this.add(`:${value}`, 5, false);
+  }
+
+  pseudoElement(value) {
+    return this.add(`::${value}`, 6, true);
+  }
+
+  stringify() {
+    return this.parts.join('');
+  }
+}
+
 const cssSelectorBuilder = {
-  element(/* value */) {
-    throw new Error('Not implemented');
+  element(value) {
+    return new CssSelector().element(value);
   },
 
-  id(/* value */) {
-    throw new Error('Not implemented');
+  id(value) {
+    return new CssSelector().id(value);
   },
 
-  class(/* value */) {
-    throw new Error('Not implemented');
+  class(value) {
+    return new CssSelector().class(value);
   },
 
-  attr(/* value */) {
-    throw new Error('Not implemented');
+  attr(value) {
+    return new CssSelector().attr(value);
   },
 
-  pseudoClass(/* value */) {
-    throw new Error('Not implemented');
+  pseudoClass(value) {
+    return new CssSelector().pseudoClass(value);
   },
 
-  pseudoElement(/* value */) {
-    throw new Error('Not implemented');
+  pseudoElement(value) {
+    return new CssSelector().pseudoElement(value);
   },
 
-  combine(/* selector1, combinator, selector2 */) {
-    throw new Error('Not implemented');
+  combine(selector1, combinator, selector2) {
+    return {
+      stringify: () => `${selector1.stringify()} ${combinator} ${selector2.stringify()}`,
+    };
   },
 };
 
