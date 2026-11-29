@@ -31,7 +31,7 @@
  * @return {RegExp}
  */
 function getRegexForGuid() {
-  throw new Error('Not implemented');
+  return /^{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}}$/i;
 }
 
 /**
@@ -51,8 +51,8 @@ function getRegexForGuid() {
  * @return {RegExp}
  *
  */
-function getRegexForGuid() {
-  return /^{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}}$/i;
+function getRegexForPitSpot() {
+  return /p.t/;
 }
 /**
  * Returns the password validator regex.
