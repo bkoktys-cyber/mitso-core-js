@@ -97,8 +97,17 @@ function getFastestPromise(array) {
  *    });
  *
  */
-function chainPromises(/* array, action */) {
-  throw new Error('Not implemented');
+function chainPromises(array, action) {
+  let isFirst = true;
+  return array.reduce((chain, promise) => chain.then((result) => promise
+    .then((value) => {
+      if (isFirst) {
+        isFirst = false;
+        return value;
+      }
+      return action(result, value);
+    })
+    .catch(() => result)), Promise.resolve());
 }
 
 module.exports = {
